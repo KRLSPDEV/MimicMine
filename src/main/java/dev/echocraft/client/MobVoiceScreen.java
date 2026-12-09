@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -71,7 +70,7 @@ public final class MobVoiceScreen extends Screen {
         if(VoiceCaptureBuffer.isRecording()){message="Tap Done first";return;}
         short[] s=VoiceCaptureBuffer.copySamples();
         if(s.length==0){message="Record your voice first";return;}
-        Minecraft.getInstance().getSoundManager().play(new EchoCraftVoiceSound(BlockPos.containing(mob.position()),s));
+        Minecraft.getInstance().getSoundManager().play(new MobVoiceSound(mob,s));
         message="Playing your "+mode.label.toLowerCase()+" voice";
     }
     private void saveVoice() {
