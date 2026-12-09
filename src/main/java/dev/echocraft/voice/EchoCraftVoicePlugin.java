@@ -11,7 +11,7 @@ import de.maxhenkel.voicechat.api.events.EventRegistration;
 public final class EchoCraftVoicePlugin implements VoicechatPlugin {
     @Override
     public String getPluginId() {
-        return "echocraft";
+        return "mimicmine";
     }
 
     @Override
