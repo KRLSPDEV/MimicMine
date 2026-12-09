@@ -6,7 +6,8 @@
     "MinecraftMixin",
     "ClientLevelMixin",
     "MobAmbientSoundMixin",
-    "LivingEntityHurtSoundMixin"
+    "LivingEntityHurtSoundMixin",
+    "LivingEntitySoundInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
