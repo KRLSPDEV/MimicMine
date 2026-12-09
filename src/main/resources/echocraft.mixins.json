@@ -2,6 +2,13 @@
   "required": true,
   "package": "dev.echocraft.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["MinecraftMixin", "ClientLevelMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "MinecraftMixin",
+    "ClientLevelMixin",
+    "MobAmbientSoundMixin",
+    "LivingEntityHurtSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
