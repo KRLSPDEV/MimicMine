@@ -1,5 +1,6 @@
 package dev.echocraft.client;
 
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.voice.VoiceCaptureBuffer;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
@@ -44,6 +45,9 @@ public final class EchoCraftScreen extends Screen {
                 .bounds(x - 102, y + 70, 98, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("Use This"), b -> saveVoice())
                 .bounds(x - 102, y + 126, 204, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
+                this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
+                .bounds(x + 4, y + 70, 98, 20).build());
     }
 
     private void playOriginal() {
