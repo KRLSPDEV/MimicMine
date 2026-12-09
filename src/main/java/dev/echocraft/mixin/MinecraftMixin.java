@@ -1,6 +1,7 @@
 package dev.echocraft.mixin;
 
 import dev.echocraft.client.EchoCraftScreen;
+import dev.echocraft.client.LiveBlockVoice;
 import dev.echocraft.client.MobVoiceScreen;
 import net.minecraft.world.phys.EntityHitResult;
 import dev.echocraft.voice.VoiceProfileStore;
@@ -22,11 +23,20 @@ public abstract class MinecraftMixin {
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
             String blockId = BuiltInRegistries.BLOCK.getKey(
                     minecraft.level.getBlockState(blockHit.getBlockPos()).getBlock()).toString();
-            if (VoiceProfileStore.hasProfile(blockId)) return;
+            if (VoiceProfileStore.hasProfile(blockId)) {
+                LiveBlockVoice.start(minecraft, blockHit.getBlockPos());
+                return;
+            }
             minecraft.setScreen(new EchoCraftScreen(blockHit.getBlockPos()));
             cir.setReturnValue(false);
         }
     }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void mimicmine$tickLiveBlockVoice(CallbackInfo ci) {
+        LiveBlockVoice.tick((Minecraft) (Object) this);
+    }
+
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true, require = 0)
     private void mimicmine$openMobVoiceEditor(CallbackInfo ci) {
         Minecraft minecraft = (Minecraft) (Object) this;
@@ -36,5 +46,4 @@ public abstract class MinecraftMixin {
             ci.cancel();
         }
     }
-
 }
