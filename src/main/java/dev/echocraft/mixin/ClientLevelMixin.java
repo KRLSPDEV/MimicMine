@@ -1,5 +1,6 @@
 package dev.echocraft.mixin;
 
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.EchoCraftVoiceSound;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,7 @@ public abstract class ClientLevelMixin {
     private void echocraft$replaceUnlockedBlockBreak(double x, double y, double z,
             SoundEvent sound, SoundSource source, float volume, float pitch,
             boolean distanceDelay, CallbackInfo ci) {
+        if (!EchoCraftConfig.replaceBreakSounds()) return;
         if (source != SoundSource.BLOCKS) return;
         ClientLevel level = (ClientLevel) (Object) this;
         Minecraft minecraft = Minecraft.getInstance();
