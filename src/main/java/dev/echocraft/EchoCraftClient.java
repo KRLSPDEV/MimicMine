@@ -9,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.Registry;
 
 public final class EchoCraftClient implements ClientModInitializer {
-    public static final Identifier VOICE_SOUND_ID = Identifier.fromNamespaceAndPath("echocraft", "voice");
+    public static final Identifier VOICE_SOUND_ID = Identifier.fromNamespaceAndPath("mimicmine", "voice");
     public static final SoundEvent VOICE_SOUND = SoundEvent.createVariableRangeEvent(VOICE_SOUND_ID);
 
     @Override
