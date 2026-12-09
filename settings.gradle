@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'EchoCraft'
+rootProject.name = 'MimicMine'
