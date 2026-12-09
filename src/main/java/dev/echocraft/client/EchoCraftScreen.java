@@ -16,7 +16,10 @@ public final class EchoCraftScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Draw a plain dark background. Screen.renderBackground() invokes Minecraft's
+        // blur pipeline, which can throw "Can only blur once per frame" on 1.21.11
+        // with some mobile renderers and screen hooks.
+        graphics.fill(0, 0, this.width, this.height, 0xFF101522);
         int x = this.width / 2;
         int y = this.height / 2;
         graphics.fill(x - 120, y - 82, x + 120, y + 82, 0xEE171B2B);
