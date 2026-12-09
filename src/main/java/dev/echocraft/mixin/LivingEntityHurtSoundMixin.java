@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityHurtSoundMixin {
     @Inject(method="playHurtSound", at=@At("HEAD"), cancellable=true, require=0)
     private void mimicmine$replaceHurt(DamageSource source, CallbackInfo ci) {
+        if (MobVoiceSound.isOriginalPreview()) return;
         LivingEntity entity=(LivingEntity)(Object)this;
         Minecraft mc=Minecraft.getInstance();
         if(mc.level != entity.level() || !entity.level().isClientSide())return;
