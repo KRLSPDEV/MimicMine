@@ -10,7 +10,7 @@ public final class EchoCraftSettingsScreen extends Screen {
     private final Screen parent;
     private Button soundToggle;
 
-    public MimicMineSettingsScreen(Screen parent) {
+    public EchoCraftSettingsScreen(Screen parent) {
         super(Component.literal("MimicMine Settings"));
         this.parent = parent;
     }
