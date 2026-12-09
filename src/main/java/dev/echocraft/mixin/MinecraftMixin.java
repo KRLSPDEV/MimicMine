@@ -20,7 +20,8 @@ public abstract class MinecraftMixin {
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
             String blockId = BuiltInRegistries.BLOCK.getKey(
                     minecraft.level.getBlockState(blockHit.getBlockPos()).getBlock()).toString();
-            if (!EchoCraftConfig.replaceBreakSounds() || VoiceProfileStore.hasProfile(blockId)) return;
+            if (!EchoCraftConfig.replaceBreakSounds()) return;
+            if (VoiceProfileStore.hasProfile(blockId)) return;
             minecraft.setScreen(new EchoCraftScreen(blockHit.getBlockPos()));
             cir.setReturnValue(false);
         }
