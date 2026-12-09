@@ -1,17 +1,17 @@
 package dev.echocraft.client;
 
-import dev.echocraft.EchoCraftConfig;
+import dev.echocraft.MimicMineConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public final class EchoCraftSettingsScreen extends Screen {
+public final class MimicMineSettingsScreen extends Screen {
     private final Screen parent;
     private Button soundToggle;
 
-    public EchoCraftSettingsScreen(Screen parent) {
-        super(Component.literal("EchoCraft Settings"));
+    public MimicMineSettingsScreen(Screen parent) {
+        super(Component.literal("MimicMine Settings"));
         this.parent = parent;
     }
 
@@ -20,7 +20,7 @@ public final class EchoCraftSettingsScreen extends Screen {
         int x = this.width / 2;
         int y = this.height / 2;
         this.soundToggle = this.addRenderableWidget(Button.builder(toggleLabel(), button -> {
-            EchoCraftConfig.setReplaceBreakSounds(!EchoCraftConfig.replaceBreakSounds());
+            MimicMineConfig.setReplaceBreakSounds(!MimicMineConfig.replaceBreakSounds());
             button.setMessage(toggleLabel());
         }).bounds(x - 105, y - 12, 210, 22).build());
 
@@ -30,7 +30,7 @@ public final class EchoCraftSettingsScreen extends Screen {
 
     private Component toggleLabel() {
         return Component.literal("Custom break sounds: " +
-                (EchoCraftConfig.replaceBreakSounds() ? "ON" : "OFF"));
+                (MimicMineConfig.replaceBreakSounds() ? "ON" : "OFF"));
     }
 
     @Override
@@ -38,7 +38,7 @@ public final class EchoCraftSettingsScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, 0xFF0B1220);
         int x = this.width / 2;
         int y = this.height / 2;
-        graphics.drawCenteredString(this.font, "ECHOCRAFT SETTINGS", x, y - 65, 0xFF8BE9FD);
+        graphics.drawCenteredString(this.font, "MIMICMINE SETTINGS", x, y - 65, 0xFF8BE9FD);
         graphics.drawCenteredString(this.font, "Choose whether your saved voice replaces", x, y - 42, 0xFFDCE6FF);
         graphics.drawCenteredString(this.font, "the normal block-breaking sound.", x, y - 30, 0xFFDCE6FF);
         super.render(graphics, mouseX, mouseY, partialTick);
