@@ -1,6 +1,6 @@
-# MimicMine
+# MIMICMINE
 
-MimicMine is a client-side Fabric mod for Minecraft Java Edition. Recreate block sounds with your microphone and use your own voice as the sound for that block.
+MIMICMINE is a client-side Fabric mod for Minecraft Java Edition. Recreate block sounds with your microphone and use your own voice as the sound for that block.
 
 ## Features
 
