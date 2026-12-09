@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MobAmbientSoundMixin {
     @Inject(method="playAmbientSound", at=@At("HEAD"), cancellable=true, require=0)
     private void mimicmine$replaceAmbient(CallbackInfo ci) {
+        if (MobVoiceSound.isOriginalPreview()) return;
         Mob mob=(Mob)(Object)this;
         Minecraft mc=Minecraft.getInstance();
         if (mc.level != mob.level() || !mob.level().isClientSide()) return;
