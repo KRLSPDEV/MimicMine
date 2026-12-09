@@ -1,5 +1,6 @@
 package dev.echocraft.client;
 
+import dev.echocraft.EchoCraftClient;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.sounds.AudioStream;
 import net.minecraft.client.sounds.SoundBufferLibrary;
