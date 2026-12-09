@@ -4,26 +4,16 @@
   "version": "${version}",
   "name": "MIMICMINE",
   "description": "Unlock blocks by recreating their sounds with your voice.",
-  "authors": [
-    "KRLSP"
-  ],
-  "contact": {
-    "sources": "https://github.com/kristofferpeligro-ai/MimicMine"
-  },
+  "authors": ["KRLSP"],
+  "contact": {"sources": "https://github.com/kristofferpeligro-ai/MimicMine"},
   "license": "MIT",
-  "icon": "assets/echocraft/icon.png",
+  "icon": "assets/mimicmine/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "dev.echocraft.EchoCraftClient"
-    ],
-    "voicechat": [
-      "dev.echocraft.voice.EchoCraftVoicePlugin"
-    ]
+    "client": ["dev.echocraft.EchoCraftClient"],
+    "voicechat": ["dev.echocraft.voice.EchoCraftVoicePlugin"]
   },
-  "mixins": [
-    "echocraft.mixins.json"
-  ],
+  "mixins": ["echocraft.mixins.json"],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
