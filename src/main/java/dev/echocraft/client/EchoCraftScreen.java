@@ -43,7 +43,7 @@ public final class EchoCraftScreen extends Screen {
         int buttonGap = 6;
         int buttonWidth = (innerWidth - buttonGap) / 2;
         int buttonHeight = compact ? 18 : 20;
-        int buttonTop = panelTop + (compact ? panelHeight - 54 : panelHeight - 86);
+        int buttonTop = panelTop + (compact ? panelHeight - 56 : panelHeight - 86);
 
         this.addRenderableWidget(Button.builder(Component.literal("Play Original"), b -> playOriginal())
                 .bounds(panelLeft + pad, panelTop + (compact ? 62 : 78), innerWidth, buttonHeight).build());
@@ -62,21 +62,15 @@ public final class EchoCraftScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("Use This"), b -> saveVoice())
                 .bounds(panelLeft + pad + buttonWidth + buttonGap, buttonTop + buttonHeight + 4, buttonWidth, buttonHeight).build());
 
-        if (!compact) {
-            this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
-                    this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
-                    .bounds(panelLeft + pad, panelTop + panelHeight - 34, innerWidth, 20).build());
-        } else {
-            this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
-                    this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
-                    .bounds(panelLeft + pad, panelTop + panelHeight - 31, innerWidth, 17).build());
-        }
+        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
+                this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
+                .bounds(panelLeft + panelWidth - pad - 62, panelTop + 7, 62, 17).build());
         refreshButtonStates();
     }
 
     private void layoutPanel() {
         panelWidth = Math.max(190, Math.min(370, this.width - 12));
-        panelHeight = Math.max(150, Math.min(330, this.height - 8));
+        panelHeight = Math.max(178, Math.min(330, this.height - 8));
         panelLeft = (this.width - panelWidth) / 2;
         panelTop = (this.height - panelHeight) / 2;
         compact = panelHeight < 285;
@@ -199,8 +193,10 @@ public final class EchoCraftScreen extends Screen {
                 ? "VC: Not detected"
                 : VoiceCaptureBuffer.isRecording() ? "VC: Listening - speak now"
                 : "VC: Ready";
-        g.drawCenteredString(this.font, status, this.width / 2, bottom - (compact ? 13 : 15), 0xFFB7C5E3);
-        g.drawCenteredString(this.font, this.message, this.width / 2, bottom - (compact ? 25 : 29), 0xFFFFD166);
+        g.drawCenteredString(this.font, status, this.width / 2, bottom - (compact ? 9 : 15), 0xFFB7C5E3);
+        if (!compact) {
+            g.drawCenteredString(this.font, this.message, this.width / 2, bottom - 29, 0xFFFFD166);
+        }
         super.render(g, mouseX, mouseY, partialTick);
     }
 
