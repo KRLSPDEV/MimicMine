@@ -7,6 +7,7 @@ group = project.maven_group
 base { archivesName = project.archives_base_name }
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
     mavenCentral()
 }
 dependencies {
@@ -14,6 +15,7 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    modCompileOnly "de.maxhenkel.voicechat:voicechat-api:${project.voicechat_api_version}"
 }
 processResources {
     inputs.property "version", project.version
