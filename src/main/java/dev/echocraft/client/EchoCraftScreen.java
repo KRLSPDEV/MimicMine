@@ -1,6 +1,6 @@
 package dev.echocraft.client;
 
-import dev.echocraft.MimicMineConfig;
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.voice.VoiceCaptureBuffer;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class MimicMineScreen extends Screen {
+public final class EchoCraftScreen extends Screen {
     private final BlockPos blockPos;
     private final String blockId;
     private Button recordButton;
@@ -26,7 +26,7 @@ public final class MimicMineScreen extends Screen {
     private int panelHeight;
     private boolean compact;
 
-    public MimicMineScreen(BlockPos blockPos) {
+    public EchoCraftScreen(BlockPos blockPos) {
         super(Component.literal("MimicMine"));
         this.blockPos = blockPos.immutable();
         Minecraft mc = Minecraft.getInstance();
@@ -63,7 +63,7 @@ public final class MimicMineScreen extends Screen {
                 .bounds(panelLeft + pad + buttonWidth + buttonGap, buttonTop + buttonHeight + 4, buttonWidth, buttonHeight).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
-                this.minecraft.setScreen(new MimicMineSettingsScreen(this)))
+                this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
                 .bounds(panelLeft + panelWidth - pad - 62, panelTop + 7, 62, 17).build());
         refreshButtonStates();
     }
@@ -114,7 +114,7 @@ public final class MimicMineScreen extends Screen {
             return;
         }
         if (this.minecraft != null) {
-            this.minecraft.getSoundManager().play(new MimicMineVoiceSound(this.blockPos, samples));
+            this.minecraft.getSoundManager().play(new EchoCraftVoiceSound(this.blockPos, samples));
             this.message = "Playing your voice copy";
         }
     }
