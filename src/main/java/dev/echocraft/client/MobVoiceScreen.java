@@ -47,7 +47,8 @@ public final class MobVoiceScreen extends Screen {
         int half=Math.max(1,(inner-gap)/2);
         int bh=compact?16:20;
         int rowGap=3;
-        int controlsTop=panelTop+panelHeight-(4*bh+3*rowGap)-7;
+        int footerSpace=compact?18:34;
+        int controlsTop=panelTop+panelHeight-(4*bh+3*rowGap)-footerSpace;
         addRenderableWidget(Button.builder(Component.literal("Idle Voice"),b->{mode=Mode.IDLE;message="Selected Idle voice";}).bounds(panelLeft+pad,controlsTop,half,bh).build());
         addRenderableWidget(Button.builder(Component.literal("Hit Voice"),b->{mode=Mode.HIT;message="Selected Hit voice";}).bounds(panelLeft+pad+half+gap,controlsTop,half,bh).build());
         addRenderableWidget(Button.builder(Component.literal("Play Original"),b->playOriginal()).bounds(panelLeft+pad,controlsTop+bh+rowGap,inner,bh).build());
