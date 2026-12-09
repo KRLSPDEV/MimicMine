@@ -15,54 +15,103 @@ public final class MobVoiceScreen extends Screen {
     private final Entity mob;
     private final String mobId;
     private Mode mode = Mode.IDLE;
-    private String message = "Choose a sound profile, then record";
+    private String message = "Choose Idle or Hit, then record";
+    private Button recordButton, doneButton;
+    private int panelLeft, panelTop, panelWidth, panelHeight;
+    private boolean compact;
+
     private enum Mode {
         IDLE("Idle", "idle"), HIT("Hit", "hit");
         final String label, key;
-        Mode(String label, String key) { this.label = label; this.key = key; }
+        Mode(String label, String key) { this.label=label; this.key=key; }
     }
+
     public MobVoiceScreen(Entity mob) {
         super(Component.literal("MIMICMINE - Mob Voice"));
-        this.mob = mob;
-        this.mobId = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+        this.mob=mob;
+        this.mobId=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
     }
-    private String profileKey() { return "mob:" + mobId + ":" + mode.key; }
+    private String profileKey() { return "mob:"+mobId+":"+mode.key; }
+
+    private void layoutPanel() {
+        panelWidth=Math.max(1,Math.min(370,width-12));
+        panelHeight=Math.max(1,Math.min(330,height-8));
+        panelLeft=(width-panelWidth)/2;
+        panelTop=(height-panelHeight)/2;
+        compact=panelHeight<285;
+    }
+
     @Override protected void init() {
-        int w = Math.min(300, width - 20), x = (width - w) / 2, y = height / 2 - 70, gap = 6, half = (w-gap)/2;
-        addRenderableWidget(Button.builder(Component.literal("Idle Voice"), b -> { mode=Mode.IDLE; message="Selected Idle voice"; }).bounds(x,y,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Hit Voice"), b -> { mode=Mode.HIT; message="Selected Hit voice"; }).bounds(x+half+gap,y,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Record"), b -> {
-            if (!VoiceCaptureBuffer.isVoicechatAvailable()) { message="Simple Voice Chat is not ready"; return; }
-            VoiceCaptureBuffer.start(); message="Recording " + mode.label + " - speak now";
-        }).bounds(x,y+28,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> {
-            VoiceCaptureBuffer.stop(); message=VoiceCaptureBuffer.getSampleCount()>0 ? "Recording ready - tap Play Mine" : "No mic audio received";
-        }).bounds(x+half+gap,y+28,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Play Mine"), b -> {
-            if (VoiceCaptureBuffer.isRecording()) { message="Tap Done first"; return; }
-            short[] s=VoiceCaptureBuffer.copySamples();
-            if (s.length==0) { message="Record your voice first"; return; }
-            Minecraft.getInstance().getSoundManager().play(new EchoCraftVoiceSound(BlockPos.containing(mob.position()),s));
-            message="Playing your " + mode.label.toLowerCase() + " voice";
-        }).bounds(x,y+54,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Use This"), b -> {
-            if (VoiceCaptureBuffer.isRecording()) { message="Tap Done before saving"; return; }
-            message=VoiceProfileStore.save(profileKey(),VoiceCaptureBuffer.copySamples()) ? mode.label+" voice saved for "+mob.getName().getString() : "Could not save - record a voice first";
-        }).bounds(x+half+gap,y+54,half,20).build());
-        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).bounds(x,y+82,w,20).build());
+        super.init();
+        layoutPanel();
+        int pad=9, inner=panelWidth-pad*2, gap=6, half=Math.max(1,(inner-gap)/2);
+        int bh=compact?18:20, top=panelTop+(compact?panelHeight-56:panelHeight-86);
+        addRenderableWidget(Button.builder(Component.literal("Idle Voice"),b->{mode=Mode.IDLE;message="Selected Idle voice";}).bounds(panelLeft+pad,top-(bh+4)*2,half,bh).build());
+        addRenderableWidget(Button.builder(Component.literal("Hit Voice"),b->{mode=Mode.HIT;message="Selected Hit voice";}).bounds(panelLeft+pad+half+gap,top-(bh+4)*2,half,bh).build());
+        recordButton=Button.builder(Component.literal("Record"),b->startRecording()).bounds(panelLeft+pad,top,half,bh).build();
+        addRenderableWidget(recordButton);
+        doneButton=Button.builder(Component.literal("Done"),b->finishRecording()).bounds(panelLeft+pad+half+gap,top,half,bh).build();
+        addRenderableWidget(doneButton);
+        addRenderableWidget(Button.builder(Component.literal("Play Mine"),b->playMine()).bounds(panelLeft+pad,top+bh+4,half,bh).build());
+        addRenderableWidget(Button.builder(Component.literal("Use This"),b->saveVoice()).bounds(panelLeft+pad+half+gap,top+bh+4,half,bh).build());
+        addRenderableWidget(Button.builder(Component.literal("Close"),b->onClose()).bounds(panelLeft+pad,top+2*(bh+4),inner,bh).build());
+        refreshButtons();
     }
+
+    private void startRecording() {
+        if(!VoiceCaptureBuffer.isVoicechatAvailable()){message="Simple Voice Chat is not ready";return;}
+        VoiceCaptureBuffer.start(); message="Recording "+mode.label+" - speak now"; refreshButtons();
+    }
+    private void finishRecording() {
+        if(VoiceCaptureBuffer.isRecording()) VoiceCaptureBuffer.stop();
+        message=VoiceCaptureBuffer.getSampleCount()>0?"Recording ready - tap Play Mine":"No mic audio received";
+        refreshButtons();
+    }
+    private void playMine() {
+        if(VoiceCaptureBuffer.isRecording()){message="Tap Done first";return;}
+        short[] s=VoiceCaptureBuffer.copySamples();
+        if(s.length==0){message="Record your voice first";return;}
+        Minecraft.getInstance().getSoundManager().play(new EchoCraftVoiceSound(BlockPos.containing(mob.position()),s));
+        message="Playing your "+mode.label.toLowerCase()+" voice";
+    }
+    private void saveVoice() {
+        if(VoiceCaptureBuffer.isRecording()){message="Tap Done before saving";return;}
+        message=VoiceProfileStore.save(profileKey(),VoiceCaptureBuffer.copySamples())
+                ?mode.label+" voice permanently saved for "+mob.getName().getString()
+                :"Could not save - check storage and record again";
+    }
+    private void refreshButtons() {
+        if(recordButton!=null) recordButton.active=VoiceCaptureBuffer.isVoicechatAvailable()&&!VoiceCaptureBuffer.isRecording();
+        if(doneButton!=null) doneButton.active=VoiceCaptureBuffer.isRecording();
+    }
+
     @Override public void render(GuiGraphics g,int mx,int my,float pt) {
-        g.fill(0,0,width,height,0xD9081020);
-        int w=Math.min(320,width-16),x=(width-w)/2,y=height/2-100;
-        g.fill(x-2,y-2,x+w+2,y+124,0xFF080D19); g.fill(x,y,x+w,y+122,0xFF18233A);
-        g.fill(x+4,y+4,x+w-4,y+7,0xFFFFC64A);
-        g.drawCenteredString(font,"MIMICMINE",width/2,y+15,0xFF8BE9FD);
-        g.drawCenteredString(font,mob.getName().getString(),width/2,y+30,0xFFFFD166);
-        g.drawCenteredString(font,"Mob: "+mobId,width/2,y+45,0xFFB7C5E3);
-        g.drawCenteredString(font,"Profile: "+mode.label,width/2,y+60,0xFFFF8585);
-        g.drawCenteredString(font,message,width/2,y+105,0xFFFFD166);
+        g.fill(0,0,width,height,0xFF0B1220);
+        layoutPanel();
+        int pad=9,left=panelLeft,top=panelTop,right=left+panelWidth,bottom=top+panelHeight;
+        g.fill(left-2,top-2,right+2,bottom+2,0xFF090E19);
+        g.fill(left,top,right,bottom,0xFF18233A);
+        g.fill(left+3,top+3,right-3,bottom-3,0xFF111B30);
+        g.fill(left+7,top+5,right-7,top+8,0xFFFFC64A);
+        g.drawString(font,"MIMICMINE",left+pad,top+12,0xFF8BE9FD,false);
+        g.drawString(font,mob.getName().getString(),left+pad,top+26,0xFFFFD166,false);
+        g.drawString(font,"MOB: "+mobId,left+pad,top+40,0xFFB7C5E3,false);
+        g.drawString(font,"PROFILE: "+mode.label.toUpperCase(),left+pad,top+54,0xFFFF8585,false);
+        int waveTop=top+(compact?64:78), waveBottom=top+(compact?91:111);
+        g.fill(left+pad,waveTop,right-pad,waveBottom,0xFF0B1427);
+        int center=(waveTop+waveBottom)/2,bars=Math.max(12,Math.min(56,(panelWidth-30)/5));
+        for(int i=0;i<bars;i++){
+            int bx=left+pad+4+i*(panelWidth-2*pad-8)/bars;
+            int h=2+(int)(Math.abs(Math.sin(i*.47)*Math.cos(i*.19))*(waveBottom-waveTop)*.35);
+            g.fill(bx,center-h,bx+2,center+h,VoiceCaptureBuffer.isRecording()?0xFF41D9E8:0xFF20B9D1);
+        }
+        if(!compact) g.drawString(font,"RECORD YOUR OWN MOB VOICE",left+pad,top+119,0xFFDCE6FF,false);
+        refreshButtons();
+        String status=!VoiceCaptureBuffer.isVoicechatAvailable()?"VC: Not detected":VoiceCaptureBuffer.isRecording()?"VC: Listening - speak now":"VC: Ready";
+        g.drawCenteredString(font,status,width/2,bottom-(compact?9:15),0xFFB7C5E3);
+        if(!compact) g.drawCenteredString(font,message,width/2,bottom-29,0xFFFFD166);
         super.render(g,mx,my,pt);
     }
-    @Override public boolean isPauseScreen(){ return false; }
-    @Override public void onClose(){ VoiceCaptureBuffer.stop(); super.onClose(); }
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void onClose(){VoiceCaptureBuffer.stop();super.onClose();}
 }
