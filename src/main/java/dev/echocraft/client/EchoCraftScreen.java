@@ -125,9 +125,9 @@ public final class EchoCraftScreen extends Screen {
             return;
         }
         if (VoiceProfileStore.save(this.blockId, VoiceCaptureBuffer.copySamples())) {
-            this.message = "Voice saved for this block (this session)";
+            this.message = "Voice permanently saved for this block!";
         } else {
-            this.message = "No usable recording - record a little longer";
+            this.message = "Could not save - check storage and record again";
         }
     }
 
