@@ -69,8 +69,8 @@ public final class EchoCraftScreen extends Screen {
     }
 
     private void layoutPanel() {
-        panelWidth = Math.max(190, Math.min(370, this.width - 12));
-        panelHeight = Math.max(178, Math.min(330, this.height - 8));
+        panelWidth = Math.max(1, Math.min(370, this.width - 12));
+        panelHeight = Math.max(1, Math.min(330, this.height - 8));
         panelLeft = (this.width - panelWidth) / 2;
         panelTop = (this.height - panelHeight) / 2;
         compact = panelHeight < 285;
