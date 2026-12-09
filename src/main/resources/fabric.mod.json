@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "echocraft",
+  "id": "mimicmine",
   "version": "${version}",
   "name": "MIMICMINE",
   "description": "Unlock blocks by recreating their sounds with your voice.",
   "authors": ["kristofferpeligro-ai"],
-  "contact": { "sources": "https://github.com/kristofferpeligro-ai/EchoCraft" },
+  "contact": { "sources": "https://github.com/kristofferpeligro-ai/MimicMine" },
   "license": "MIT",
   "icon": "assets/echocraft/icon.png",
   "environment": "client",
