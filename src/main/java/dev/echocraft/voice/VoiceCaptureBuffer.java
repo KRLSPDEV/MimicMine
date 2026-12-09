@@ -1,11 +1,11 @@
 package dev.echocraft.voice;
 
 /**
- * Small, bounded PCM buffer filled by Simple Voice Chat's client microphone event.
- * Audio is kept locally and is never sent anywhere by EchoCraft.
+ * Bounded local PCM buffer for Simple Voice Chat microphone audio.
+ * Audio remains local to this client and is not uploaded by EchoCraft.
  */
 public final class VoiceCaptureBuffer {
-    private static final int MAX_SAMPLES = 120_000; // about 2.5 seconds at 48 kHz
+    private static final int MAX_SAMPLES = 1_440_000; // 30 seconds at 48 kHz
     private static final short[] SAMPLES = new short[MAX_SAMPLES];
     private static volatile boolean voicechatAvailable;
     private static volatile boolean recording;
@@ -38,6 +38,10 @@ public final class VoiceCaptureBuffer {
 
     public static int getSampleCount() {
         return sampleCount;
+    }
+
+    public static int getMaxSamples() {
+        return MAX_SAMPLES;
     }
 
     public static double getRms() {
