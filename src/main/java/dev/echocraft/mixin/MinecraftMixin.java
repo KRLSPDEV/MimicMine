@@ -1,5 +1,6 @@
 package dev.echocraft.mixin;
 
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.EchoCraftScreen;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
@@ -19,7 +20,7 @@ public abstract class MinecraftMixin {
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
             String blockId = BuiltInRegistries.BLOCK.getKey(
                     minecraft.level.getBlockState(blockHit.getBlockPos()).getBlock()).toString();
-            if (VoiceProfileStore.hasProfile(blockId)) return;
+            if (!EchoCraftConfig.replaceBreakSounds() || VoiceProfileStore.hasProfile(blockId)) return;
             minecraft.setScreen(new EchoCraftScreen(blockHit.getBlockPos()));
             cir.setReturnValue(false);
         }
