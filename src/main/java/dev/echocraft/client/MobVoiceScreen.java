@@ -15,7 +15,7 @@ public final class MobVoiceScreen extends Screen {
     private final String mobId;
     private Mode mode = Mode.IDLE;
     private String message = "Choose a sound type, then record your voice";
-    private Button recordButton, doneButton;
+    private Button idleButton, hitButton, recordButton, doneButton;
     private int panelLeft, panelTop, panelWidth, panelHeight;
     private boolean compact;
 
@@ -49,8 +49,10 @@ public final class MobVoiceScreen extends Screen {
         int rowGap=3;
         int footerSpace=compact?18:34;
         int controlsTop=panelTop+panelHeight-(4*bh+3*rowGap)-footerSpace;
-        addRenderableWidget(Button.builder(Component.literal("Idle Voice"),b->{mode=Mode.IDLE;message="Selected Idle voice";}).bounds(panelLeft+pad,controlsTop,half,bh).build());
-        addRenderableWidget(Button.builder(Component.literal("Hit Voice"),b->{mode=Mode.HIT;message="Selected Hit voice";}).bounds(panelLeft+pad+half+gap,controlsTop,half,bh).build());
+        idleButton=Button.builder(Component.literal("Idle Voice"),b->{mode=Mode.IDLE;message="Selected Idle voice";}).bounds(panelLeft+pad,controlsTop,half,bh).build();
+        hitButton=Button.builder(Component.literal("Hit Voice"),b->{mode=Mode.HIT;message="Selected Hit voice";}).bounds(panelLeft+pad+half+gap,controlsTop,half,bh).build();
+        addRenderableWidget(idleButton);
+        addRenderableWidget(hitButton);
         addRenderableWidget(Button.builder(Component.literal("Play Original"),b->playOriginal()).bounds(panelLeft+pad,controlsTop+bh+rowGap,inner,bh).build());
         recordButton=Button.builder(Component.literal("Record"),b->startRecording()).bounds(panelLeft+pad,controlsTop+2*(bh+rowGap),half,bh).build();
         addRenderableWidget(recordButton);
@@ -91,8 +93,11 @@ public final class MobVoiceScreen extends Screen {
                 :"Could not save - check storage and record again";
     }
     private void refreshButtons() {
-        if(recordButton!=null) recordButton.active=VoiceCaptureBuffer.isVoicechatAvailable()&&!VoiceCaptureBuffer.isRecording();
-        if(doneButton!=null) doneButton.active=VoiceCaptureBuffer.isRecording();
+        boolean recording=VoiceCaptureBuffer.isRecording();
+        if(idleButton!=null) idleButton.active=!recording;
+        if(hitButton!=null) hitButton.active=!recording;
+        if(recordButton!=null) recordButton.active=VoiceCaptureBuffer.isVoicechatAvailable()&&!recording;
+        if(doneButton!=null) doneButton.active=recording;
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float pt) {
