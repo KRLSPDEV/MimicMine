@@ -138,7 +138,7 @@ public final class EchoCraftScreen extends Screen {
     }
 
     private void drawWaveform(GuiGraphics g, int left, int top, int right, int bottom, int seed) {
-        g.fill(left, top, right, bottom, 0xFF0B1427);
+        g.fill(left, top, right, bottom, 0xFF160D27);
         int centerY = (top + bottom) / 2;
         int bars = Math.max(18, Math.min(56, (right - left) / 5));
         int available = right - left - 8;
@@ -148,13 +148,13 @@ public final class EchoCraftScreen extends Screen {
             double pattern = Math.abs(Math.sin((i + seed) * 0.47) * Math.cos(i * 0.19));
             int wave = (int)(2 + pattern * (bottom - top) * 0.30 * (0.35 + level));
             g.fill(barX, centerY - wave, barX + 2, centerY + wave,
-                    VoiceCaptureBuffer.isRecording() ? 0xFF41D9E8 : 0xFF20B9D1);
+                    VoiceCaptureBuffer.isRecording() ? 0xFFFF77C8 : 0xFFC084FC);
         }
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, this.width, this.height, 0xFF0B1220);
+        g.fill(0, 0, this.width, this.height, 0xFF10091F);
         layoutPanel();
         int pad = 9;
         int left = panelLeft;
@@ -162,10 +162,10 @@ public final class EchoCraftScreen extends Screen {
         int right = left + panelWidth;
         int bottom = top + panelHeight;
 
-        g.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFF090E19);
-        g.fill(left, top, right, bottom, 0xFF18233A);
-        g.fill(left + 3, top + 3, right - 3, bottom - 3, 0xFF111B30);
-        g.fill(left + 7, top + 5, right - 7, top + 8, 0xFFFFC64A);
+        g.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFF090511);
+        g.fill(left, top, right, bottom, 0xFF2B1748);
+        g.fill(left + 3, top + 3, right - 3, bottom - 3, 0xFF1C1030);
+        g.fill(left + 7, top + 5, right - 7, top + 8, 0xFFB56CFF);
 
         String blockName = "Unknown block";
         if (this.minecraft != null && this.minecraft.level != null) {
@@ -173,19 +173,19 @@ public final class EchoCraftScreen extends Screen {
             blockName = state.getBlock().getName().getString();
         }
 
-        g.drawString(this.font, "MIMICMINE", left + pad, top + 12, 0xFF8BE9FD, false);
-        g.drawString(this.font, blockName, left + pad, top + 25, 0xFFFFD166, false);
-        g.drawString(this.font, "THE ORIGINAL BREAK SOUND", left + pad, top + 40, 0xFF39DDF4, false);
+        g.drawString(this.font, "MIMICMINE", left + pad, top + 12, 0xFFE0B7FF, false);
+        g.drawString(this.font, blockName, left + pad, top + 25, 0xFFD8B4FF, false);
+        g.drawString(this.font, "THE ORIGINAL BREAK SOUND", left + pad, top + 40, 0xFFC78CFF, false);
         drawWaveform(g, left + pad, top + 51, right - pad, top + 77, 2);
-        g.drawString(this.font, "YOUR VOICE COPY", left + pad, top + (compact ? 82 : 111), 0xFFFF8585, false);
+        g.drawString(this.font, "YOUR VOICE COPY", left + pad, top + (compact ? 82 : 111), 0xFFFF9BEA, false);
         drawWaveform(g, left + pad, top + (compact ? 94 : 125),
                 right - pad, top + (compact ? 116 : 163), 7);
 
         if (!compact) {
             g.drawString(this.font, "VOICE MATCH", left + pad, top + 173, 0xFFDCE6FF, false);
-            g.fill(left + pad, top + 188, right - pad, top + 197, 0xFF26334D);
+            g.fill(left + pad, top + 188, right - pad, top + 197, 0xFF493064);
             g.drawString(this.font, "Accuracy check is still in development",
-                    left + pad, top + 202, 0xFF9EABC8, false);
+                    left + pad, top + 202, 0xFFC6B2E8, false);
         }
 
         refreshButtonStates();
@@ -193,9 +193,9 @@ public final class EchoCraftScreen extends Screen {
                 ? "VC: Not detected"
                 : VoiceCaptureBuffer.isRecording() ? "VC: Listening - speak now"
                 : "VC: Ready";
-        g.drawCenteredString(this.font, status, this.width / 2, bottom - (compact ? 9 : 15), 0xFFB7C5E3);
+        g.drawCenteredString(this.font, status, this.width / 2, bottom - (compact ? 9 : 15), 0xFFE5D6FF);
         if (!compact) {
-            g.drawCenteredString(this.font, this.message, this.width / 2, bottom - 29, 0xFFFFD166);
+            g.drawCenteredString(this.font, this.message, this.width / 2, bottom - 29, 0xFFD8B4FF);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }
