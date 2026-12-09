@@ -1,12 +1,12 @@
 package dev.echocraft.client;
 
-import dev.echocraft.MimicMineConfig;
+import dev.echocraft.EchoCraftConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public final class MimicMineSettingsScreen extends Screen {
+public final class EchoCraftSettingsScreen extends Screen {
     private final Screen parent;
     private Button soundToggle;
 
@@ -20,7 +20,7 @@ public final class MimicMineSettingsScreen extends Screen {
         int x = this.width / 2;
         int y = this.height / 2;
         this.soundToggle = this.addRenderableWidget(Button.builder(toggleLabel(), button -> {
-            MimicMineConfig.setReplaceBreakSounds(!MimicMineConfig.replaceBreakSounds());
+            EchoCraftConfig.setReplaceBreakSounds(!EchoCraftConfig.replaceBreakSounds());
             button.setMessage(toggleLabel());
         }).bounds(x - 105, y - 12, 210, 22).build());
 
@@ -30,7 +30,7 @@ public final class MimicMineSettingsScreen extends Screen {
 
     private Component toggleLabel() {
         return Component.literal("Custom break sounds: " +
-                (MimicMineConfig.replaceBreakSounds() ? "ON" : "OFF"));
+                (EchoCraftConfig.replaceBreakSounds() ? "ON" : "OFF"));
     }
 
     @Override
