@@ -2,6 +2,8 @@ package dev.echocraft.mixin;
 
 import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.EchoCraftScreen;
+import dev.echocraft.client.MobVoiceScreen;
+import net.minecraft.world.phys.EntityHitResult;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,4 +28,14 @@ public abstract class MinecraftMixin {
             cir.setReturnValue(false);
         }
     }
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true, require = 0)
+    private void mimicmine$openMobVoiceEditor(CallbackInfo ci) {
+        Minecraft minecraft = (Minecraft) (Object) this;
+        if (minecraft.player == null || minecraft.level == null || !minecraft.player.isShiftKeyDown()) return;
+        if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof net.minecraft.world.entity.Mob mob) {
+            minecraft.setScreen(new MobVoiceScreen(mob));
+            ci.cancel();
+        }
+    }
+
 }
