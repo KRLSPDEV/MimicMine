@@ -27,7 +27,7 @@ public final class EchoCraftScreen extends Screen {
     private boolean compact;
 
     public EchoCraftScreen(BlockPos blockPos) {
-        super(Component.literal("MimicMine"));
+        super(Component.literal("MIMICMINE" ));
         this.blockPos = blockPos.immutable();
         Minecraft mc = Minecraft.getInstance();
         BlockState state = mc.level == null ? null : mc.level.getBlockState(blockPos);
