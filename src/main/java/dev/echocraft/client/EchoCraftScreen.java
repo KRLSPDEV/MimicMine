@@ -11,7 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class EchoCraftScreen extends Screen {
     private final BlockPos blockPos;
-    private Button recordButton;
+    private Button startButton;
+    private Button doneButton;
 
     public EchoCraftScreen(BlockPos blockPos) {
         super(Component.literal("EchoCraft"));
@@ -24,13 +25,19 @@ public final class EchoCraftScreen extends Screen {
         this.addRenderableWidget(Button.builder(
                 Component.literal("Play block sound"),
                 button -> playBlockSound()
-        ).bounds(this.width / 2 - 72, this.height / 2 + 10, 144, 20).build());
+        ).bounds(this.width / 2 - 82, this.height / 2 - 2, 164, 20).build());
 
-        this.recordButton = Button.builder(
-                Component.literal("Start mic capture"),
-                button -> toggleRecording()
-        ).bounds(this.width / 2 - 72, this.height / 2 + 34, 144, 20).build();
-        this.addRenderableWidget(this.recordButton);
+        this.startButton = Button.builder(
+                Component.literal("Start voice recording"),
+                button -> startRecording()
+        ).bounds(this.width / 2 - 82, this.height / 2 + 22, 164, 20).build();
+        this.addRenderableWidget(this.startButton);
+
+        this.doneButton = Button.builder(
+                Component.literal("Done"),
+                button -> finishRecording()
+        ).bounds(this.width / 2 - 82, this.height / 2 + 46, 164, 20).build();
+        this.addRenderableWidget(this.doneButton);
     }
 
     private void playBlockSound() {
@@ -46,14 +53,14 @@ public final class EchoCraftScreen extends Screen {
         );
     }
 
-    private void toggleRecording() {
-        if (!VoiceCaptureBuffer.isVoicechatAvailable()) return;
+    private void startRecording() {
+        if (!VoiceCaptureBuffer.isVoicechatAvailable() || VoiceCaptureBuffer.isRecording()) return;
+        VoiceCaptureBuffer.start();
+    }
+
+    private void finishRecording() {
         if (VoiceCaptureBuffer.isRecording()) {
             VoiceCaptureBuffer.stop();
-            this.recordButton.setMessage(Component.literal("Start mic capture"));
-        } else {
-            VoiceCaptureBuffer.start();
-            this.recordButton.setMessage(Component.literal("Stop mic capture"));
         }
     }
 
@@ -62,30 +69,39 @@ public final class EchoCraftScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, 0xFF101522);
         int x = this.width / 2;
         int y = this.height / 2;
-        graphics.fill(x - 120, y - 96, x + 120, y + 96, 0xEE171B2B);
-        graphics.fill(x - 118, y - 94, x + 118, y + 94, 0xFF252D45);
-        graphics.drawCenteredString(this.font, Component.literal("ECHOCRAFT"), x, y - 79, 0xFF8BE9FD);
+        graphics.fill(x - 124, y - 104, x + 124, y + 104, 0xEE171B2B);
+        graphics.fill(x - 122, y - 102, x + 122, y + 102, 0xFF252D45);
+        graphics.drawCenteredString(this.font, Component.literal("ECHOCRAFT"), x, y - 87, 0xFF8BE9FD);
 
         String name = "Unknown block";
         if (this.minecraft != null && this.minecraft.level != null) {
             BlockState state = this.minecraft.level.getBlockState(this.blockPos);
             name = state.getBlock().getName().getString();
         }
-        graphics.drawCenteredString(this.font, Component.literal(name), x, y - 51, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal("Listen, then imitate the sound."), x, y - 30, 0xFFD6DEFF);
+        graphics.drawCenteredString(this.font, Component.literal(name), x, y - 63, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, Component.literal("Listen to the sound, then imitate it."), x, y - 43, 0xFFD6DEFF);
+
+        if (this.startButton != null) {
+            this.startButton.active = VoiceCaptureBuffer.isVoicechatAvailable() && !VoiceCaptureBuffer.isRecording();
+        }
+        if (this.doneButton != null) {
+            this.doneButton.active = VoiceCaptureBuffer.isRecording();
+        }
 
         String status;
         if (!VoiceCaptureBuffer.isVoicechatAvailable()) {
             status = "Simple Voice Chat not detected";
         } else if (VoiceCaptureBuffer.isRecording()) {
-            status = "Listening... speak while your VC mic is active";
+            status = "Recording... tap Done when you finish";
+        } else if (VoiceCaptureBuffer.getSampleCount() >= VoiceCaptureBuffer.getMaxSamples()) {
+            status = "Time limit reached - recording stopped";
         } else if (VoiceCaptureBuffer.getSampleCount() > 0) {
-            status = "Captured " + VoiceCaptureBuffer.getSampleCount() + " audio samples";
+            status = "Recording saved locally - ready";
         } else {
-            status = "Ready to record through Simple Voice Chat";
+            status = "Play the sound, then start recording";
         }
-        graphics.drawCenteredString(this.font, Component.literal(status), x, y + 63, 0xFFFFD166);
-        graphics.drawCenteredString(this.font, Component.literal("Press ESC to close."), x, y + 82, 0xFF9AA7C7);
+        graphics.drawCenteredString(this.font, Component.literal(status), x, y + 76, 0xFFFFD166);
+        graphics.drawCenteredString(this.font, Component.literal("Up to 30 seconds. Press ESC to close."), x, y + 91, 0xFF9AA7C7);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
