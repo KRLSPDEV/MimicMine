@@ -1,7 +1,9 @@
 package dev.echocraft.mixin;
 
 import dev.echocraft.client.EchoCraftScreen;
+import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +17,9 @@ public abstract class MinecraftMixin {
         Minecraft minecraft = (Minecraft) (Object) this;
         if (minecraft.player == null || minecraft.level == null) return;
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
+            String blockId = BuiltInRegistries.BLOCK.getKey(
+                    minecraft.level.getBlockState(blockHit.getBlockPos()).getBlock()).toString();
+            if (VoiceProfileStore.hasProfile(blockId)) return;
             minecraft.setScreen(new EchoCraftScreen(blockHit.getBlockPos()));
             cir.setReturnValue(false);
         }
