@@ -18,7 +18,13 @@ public final class EchoCraftScreen extends Screen {
     private final String blockId;
     private Button recordButton;
     private Button doneButton;
-    private String message = "Play the original, then record your voice";
+    private String message = "Play original, then tap Record and speak";
+
+    private int panelLeft;
+    private int panelTop;
+    private int panelWidth;
+    private int panelHeight;
+    private boolean compact;
 
     public EchoCraftScreen(BlockPos blockPos) {
         super(Component.literal("EchoCraft"));
@@ -31,23 +37,49 @@ public final class EchoCraftScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        int x = this.width / 2;
-        int y = this.height / 2;
+        layoutPanel();
+        int pad = 9;
+        int innerWidth = panelWidth - pad * 2;
+        int buttonGap = 6;
+        int buttonWidth = (innerWidth - buttonGap) / 2;
+        int buttonHeight = compact ? 18 : 20;
+        int buttonTop = panelTop + (compact ? panelHeight - 54 : panelHeight - 86);
+
         this.addRenderableWidget(Button.builder(Component.literal("Play Original"), b -> playOriginal())
-                .bounds(x - 102, y - 38, 204, 20).build());
+                .bounds(panelLeft + pad, panelTop + (compact ? 62 : 78), innerWidth, buttonHeight).build());
+
         this.recordButton = Button.builder(Component.literal("Record"), b -> startRecording())
-                .bounds(x - 102, y + 45, 98, 20).build();
+                .bounds(panelLeft + pad, buttonTop, buttonWidth, buttonHeight).build();
         this.addRenderableWidget(this.recordButton);
+
         this.doneButton = Button.builder(Component.literal("Done"), b -> finishRecording())
-                .bounds(x + 4, y + 45, 98, 20).build();
+                .bounds(panelLeft + pad + buttonWidth + buttonGap, buttonTop, buttonWidth, buttonHeight).build();
         this.addRenderableWidget(this.doneButton);
+
         this.addRenderableWidget(Button.builder(Component.literal("Play Mine"), b -> playMine())
-                .bounds(x - 102, y + 70, 98, 20).build());
+                .bounds(panelLeft + pad, buttonTop + buttonHeight + 4, buttonWidth, buttonHeight).build());
+
         this.addRenderableWidget(Button.builder(Component.literal("Use This"), b -> saveVoice())
-                .bounds(x - 102, y + 126, 204, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
-                this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
-                .bounds(x + 4, y + 70, 98, 20).build());
+                .bounds(panelLeft + pad + buttonWidth + buttonGap, buttonTop + buttonHeight + 4, buttonWidth, buttonHeight).build());
+
+        if (!compact) {
+            this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
+                    this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
+                    .bounds(panelLeft + pad, panelTop + panelHeight - 34, innerWidth, 20).build());
+        } else {
+            this.addRenderableWidget(Button.builder(Component.literal("Settings"), b ->
+                    this.minecraft.setScreen(new EchoCraftSettingsScreen(this)))
+                    .bounds(panelLeft + pad, panelTop + panelHeight - 31, innerWidth, 17).build());
+        }
+        refreshButtonStates();
+    }
+
+    private void layoutPanel() {
+        panelWidth = Math.max(190, Math.min(370, this.width - 12));
+        panelHeight = Math.max(150, Math.min(330, this.height - 8));
+        panelLeft = (this.width - panelWidth) / 2;
+        panelTop = (this.height - panelHeight) / 2;
+        compact = panelHeight < 285;
     }
 
     private void playOriginal() {
@@ -58,25 +90,33 @@ public final class EchoCraftScreen extends Screen {
     }
 
     private void startRecording() {
-        if (VoiceCaptureBuffer.isVoicechatAvailable() && !VoiceCaptureBuffer.isRecording()) {
-            VoiceCaptureBuffer.start();
-            this.message = "Recording... tap Done whenever you're ready";
-        } else {
-            this.message = "Enable Simple Voice Chat first";
+        if (!VoiceCaptureBuffer.isVoicechatAvailable()) {
+            this.message = "Simple Voice Chat is not ready";
+            return;
         }
+        VoiceCaptureBuffer.start();
+        this.message = "Recording now - speak! Use your VC key if on Push-to-Talk";
+        refreshButtonStates();
     }
 
     private void finishRecording() {
         if (VoiceCaptureBuffer.isRecording()) {
             VoiceCaptureBuffer.stop();
-            this.message = "Recording stopped - tap Play Mine to listen";
+            this.message = VoiceCaptureBuffer.getSampleCount() > 0
+                    ? "Saved recording in memory - tap Play Mine"
+                    : "No mic audio received - check VC mute / Push-to-Talk";
         }
+        refreshButtonStates();
     }
 
     private void playMine() {
+        if (VoiceCaptureBuffer.isRecording()) {
+            this.message = "Tap Done to finish recording first";
+            return;
+        }
         short[] samples = VoiceCaptureBuffer.copySamples();
         if (samples.length == 0) {
-            this.message = "Record your voice first";
+            this.message = "No voice audio yet - tap Record and speak";
             return;
         }
         if (this.minecraft != null) {
@@ -87,37 +127,48 @@ public final class EchoCraftScreen extends Screen {
 
     private void saveVoice() {
         if (VoiceCaptureBuffer.isRecording()) {
-            this.message = "Tap Done before saving your recording";
+            this.message = "Tap Done before saving your voice";
             return;
         }
         if (VoiceProfileStore.save(this.blockId, VoiceCaptureBuffer.copySamples())) {
-            this.message = "Saved! Break this block to hear your voice";
+            this.message = "Voice saved for this block (this session)";
         } else {
-            this.message = "No recording yet - record your voice first";
+            this.message = "No usable recording - record a little longer";
         }
     }
 
-    private void drawWaveform(GuiGraphics g, int left, int top, int right, int bottom, int seed, int progress) {
+    private void refreshButtonStates() {
+        if (recordButton != null) recordButton.active =
+                VoiceCaptureBuffer.isVoicechatAvailable() && !VoiceCaptureBuffer.isRecording();
+        if (doneButton != null) doneButton.active = VoiceCaptureBuffer.isRecording();
+    }
+
+    private void drawWaveform(GuiGraphics g, int left, int top, int right, int bottom, int seed) {
         g.fill(left, top, right, bottom, 0xFF0B1427);
         int centerY = (top + bottom) / 2;
-        int bars = 48;
-        int available = right - left - 10;
+        int bars = Math.max(18, Math.min(56, (right - left) / 5));
+        int available = right - left - 8;
+        double level = Math.min(1.0, VoiceCaptureBuffer.getRms() * 5.0);
         for (int i = 0; i < bars; i++) {
-            int barX = left + 5 + i * available / bars;
-            int wave = (int)(4 + Math.abs(Math.sin((i + seed) * 0.47) * Math.cos(i * 0.19)) * (bottom - top) * 0.36);
-            if (progress >= 0 && i > progress * bars / 100) wave = 2;
+            int barX = left + 4 + i * available / bars;
+            double pattern = Math.abs(Math.sin((i + seed) * 0.47) * Math.cos(i * 0.19));
+            int wave = (int)(2 + pattern * (bottom - top) * 0.30 * (0.35 + level));
             g.fill(barX, centerY - wave, barX + 2, centerY + wave,
-                    progress >= 0 && i <= progress * bars / 100 ? 0xFF41D9E8 : 0xFF20B9D1);
+                    VoiceCaptureBuffer.isRecording() ? 0xFF41D9E8 : 0xFF20B9D1);
         }
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, this.width, this.height, 0xFF0B1220);
-        int x = this.width / 2;
-        int y = this.height / 2;
-        int left = x - 116, right = x + 116, top = y - 158, bottom = y + 158;
-        g.fill(left - 3, top - 3, right + 3, bottom + 3, 0xFF090E19);
+        layoutPanel();
+        int pad = 9;
+        int left = panelLeft;
+        int top = panelTop;
+        int right = left + panelWidth;
+        int bottom = top + panelHeight;
+
+        g.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFF090E19);
         g.fill(left, top, right, bottom, 0xFF18233A);
         g.fill(left + 3, top + 3, right - 3, bottom - 3, 0xFF111B30);
         g.fill(left + 7, top + 5, right - 7, top + 8, 0xFFFFC64A);
@@ -127,26 +178,29 @@ public final class EchoCraftScreen extends Screen {
             BlockState state = this.minecraft.level.getBlockState(this.blockPos);
             blockName = state.getBlock().getName().getString();
         }
-        g.drawString(this.font, "ECHOCRAFT", left + 12, top + 16, 0xFF8BE9FD, false);
-        g.drawString(this.font, blockName, left + 12, top + 31, 0xFFFFD166, false);
-        g.drawString(this.font, "THE ORIGINAL BREAK SOUND", left + 9, top + 54, 0xFF39DDF4, false);
-        drawWaveform(g, left + 9, top + 68, right - 9, top + 116, 2, -1);
-        g.drawString(this.font, "YOUR VOICE COPY", left + 9, top + 137, 0xFFFF8585, false);
-        int recordedPercent = Math.min(100, VoiceCaptureBuffer.getSampleCount() * 100 / VoiceCaptureBuffer.getMaxSamples());
-        drawWaveform(g, left + 9, top + 151, right - 9, top + 195, 7, recordedPercent);
-        g.drawString(this.font, "VOICE MATCH", left + 9, top + 224, 0xFFDCE6FF, false);
-        g.fill(left + 9, top + 239, right - 9, top + 250, 0xFF26334D);
-        g.drawString(this.font, "Accuracy check is still in development", left + 9, top + 254, 0xFF9EABC8, false);
 
-        if (this.recordButton != null) this.recordButton.active =
-                VoiceCaptureBuffer.isVoicechatAvailable() && !VoiceCaptureBuffer.isRecording();
-        if (this.doneButton != null) this.doneButton.active = VoiceCaptureBuffer.isRecording();
+        g.drawString(this.font, "ECHOCRAFT", left + pad, top + 12, 0xFF8BE9FD, false);
+        g.drawString(this.font, blockName, left + pad, top + 25, 0xFFFFD166, false);
+        g.drawString(this.font, "THE ORIGINAL BREAK SOUND", left + pad, top + 40, 0xFF39DDF4, false);
+        drawWaveform(g, left + pad, top + 51, right - pad, top + 77, 2);
+        g.drawString(this.font, "YOUR VOICE COPY", left + pad, top + (compact ? 82 : 111), 0xFFFF8585, false);
+        drawWaveform(g, left + pad, top + (compact ? 94 : 125),
+                right - pad, top + (compact ? 116 : 163), 7);
 
-        g.drawCenteredString(this.font, this.message, x, bottom - 27, 0xFFFFD166);
-        String micStatus = !VoiceCaptureBuffer.isVoicechatAvailable()
-                ? "MIC: Simple Voice Chat not detected"
-                : VoiceCaptureBuffer.isRecording() ? "MIC: Recording" : "MIC: Ready";
-        g.drawCenteredString(this.font, micStatus, x, bottom - 13, 0xFFB7C5E3);
+        if (!compact) {
+            g.drawString(this.font, "VOICE MATCH", left + pad, top + 173, 0xFFDCE6FF, false);
+            g.fill(left + pad, top + 188, right - pad, top + 197, 0xFF26334D);
+            g.drawString(this.font, "Accuracy check is still in development",
+                    left + pad, top + 202, 0xFF9EABC8, false);
+        }
+
+        refreshButtonStates();
+        String status = !VoiceCaptureBuffer.isVoicechatAvailable()
+                ? "VC: Not detected"
+                : VoiceCaptureBuffer.isRecording() ? "VC: Listening - speak now"
+                : "VC: Ready";
+        g.drawCenteredString(this.font, status, this.width / 2, bottom - (compact ? 13 : 15), 0xFFB7C5E3);
+        g.drawCenteredString(this.font, this.message, this.width / 2, bottom - (compact ? 25 : 29), 0xFFFFD166);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
