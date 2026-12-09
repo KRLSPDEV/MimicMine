@@ -14,7 +14,7 @@ public final class LiveBlockVoice {
     private LiveBlockVoice() {}
 
     public static void start(Minecraft minecraft, BlockPos pos) {
-        if (minecraft == null || minecraft.level == null || pos == null) return;
+        if (minecraft == null || minecraft.player == null || minecraft.level == null || pos == null) return;
         String id = BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(pos).getBlock()).toString();
         short[] samples = VoiceProfileStore.get(id);
         if (samples.length == 0) return;
@@ -25,9 +25,28 @@ public final class LiveBlockVoice {
     }
 
     public static void tick(Minecraft minecraft) {
-        if (activeSound == null) return;
-        if (minecraft == null || minecraft.player == null || minecraft.level == null
-                || !minecraft.options.keyAttack.isDown()
+        if (minecraft == null || minecraft.player == null || minecraft.level == null) {
+            stop(minecraft);
+            return;
+        }
+
+        // While the attack control remains held, look for the next saved block.
+        // Minecraft may not call startAttack again when continuous mining moves
+        // from one block to the next, so starting only from startAttack misses it.
+        if (activeSound == null) {
+            if (minecraft.options.keyAttack.isDown()
+                    && minecraft.hitResult instanceof BlockHitResult hit) {
+                BlockPos target = hit.getBlockPos();
+                String id = BuiltInRegistries.BLOCK.getKey(
+                        minecraft.level.getBlockState(target).getBlock()).toString();
+                if (VoiceProfileStore.hasProfile(id)) {
+                    start(minecraft, target);
+                }
+            }
+            return;
+        }
+
+        if (!minecraft.options.keyAttack.isDown()
                 || !(minecraft.hitResult instanceof BlockHitResult hit)
                 || !hit.getBlockPos().equals(activePos)) {
             stop(minecraft);
