@@ -7,6 +7,7 @@
   "authors": ["kristofferpeligro-ai"],
   "contact": { "sources": "https://github.com/kristofferpeligro-ai/EchoCraft" },
   "license": "MIT",
+  "icon": "assets/echocraft/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.echocraft.EchoCraftClient"],
