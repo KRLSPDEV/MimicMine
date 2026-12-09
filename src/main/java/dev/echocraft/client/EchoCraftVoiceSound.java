@@ -12,20 +12,26 @@ import net.minecraft.util.RandomSource;
 
 import java.util.concurrent.CompletableFuture;
 
-/** A one-shot captured voice sound positioned at the block being broken. */
+/** Captured voice sound positioned at the block being mined. */
 public final class EchoCraftVoiceSound extends AbstractSoundInstance implements FabricSoundInstance {
     private final short[] samples;
+    private final boolean looping;
 
     public EchoCraftVoiceSound(BlockPos pos, short[] samples) {
+        this(pos, samples, false);
+    }
+
+    public EchoCraftVoiceSound(BlockPos pos, short[] samples, boolean looping) {
         super(EchoCraftClient.VOICE_SOUND_ID, SoundSource.BLOCKS, RandomSource.create());
         this.x = pos.getX() + 0.5;
         this.y = pos.getY() + 0.5;
         this.z = pos.getZ() + 0.5;
-        this.samples = samples.clone();
+        this.samples = samples == null ? new short[0] : samples.clone();
+        this.looping = looping;
     }
 
     @Override
     public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary loader, Identifier id, boolean repeatInstantly) {
-        return CompletableFuture.completedFuture(new EchoCraftAudioStream(this.samples));
+        return CompletableFuture.completedFuture(new EchoCraftAudioStream(this.samples, this.looping));
     }
 }
