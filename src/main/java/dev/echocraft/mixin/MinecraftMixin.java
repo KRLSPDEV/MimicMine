@@ -18,9 +18,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
-    private void mimicmine$openOnBlockClick(CallbackInfoReturnable<Boolean> cir) {
+    private void mimicmine$openOnBlockOrMobAttack(CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = (Minecraft) (Object) this;
-        if (minecraft.player == null || minecraft.level == null) return;
+        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
+
+        // On touch devices, the attack control calls startAttack. Check entity hits
+        // here so tapping a mob opens its editor instead of attacking it.
+        if (minecraft.hitResult instanceof EntityHitResult entityHit
+                && entityHit.getEntity() instanceof Mob mob) {
+            minecraft.setScreen(new MobVoiceScreen(mob));
+            cir.setReturnValue(false);
+            return;
+        }
+
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
             var pos = blockHit.getBlockPos();
             String blockId = BuiltInRegistries.BLOCK.getKey(
@@ -34,7 +44,7 @@ public abstract class MinecraftMixin {
         }
     }
 
-    // Fallback for ordinary right-click and touch-use interactions.
+    // Keep entity editor access available through the normal interact control too.
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true, require = 0)
     private void mimicmine$openMobEditor(CallbackInfo ci) {
         Minecraft minecraft = (Minecraft) (Object) this;
