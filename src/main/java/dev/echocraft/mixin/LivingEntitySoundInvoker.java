@@ -1,5 +1,6 @@
 package dev.echocraft.mixin;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -9,4 +10,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface LivingEntitySoundInvoker {
     @Invoker("playHurtSound")
     void mimicmine$invokePlayHurtSound(DamageSource source);
+
+    @Invoker("getHurtSound")
+    SoundEvent mimicmine$invokeGetHurtSound(DamageSource source);
 }
