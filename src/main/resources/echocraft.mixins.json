@@ -7,7 +7,8 @@
     "ClientLevelMixin",
     "MobAmbientSoundMixin",
     "LivingEntityHurtSoundMixin",
-    "LivingEntitySoundInvoker"
+    "LivingEntitySoundInvoker",
+    "MobSoundInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
