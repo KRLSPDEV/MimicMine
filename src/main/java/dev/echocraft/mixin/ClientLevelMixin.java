@@ -3,6 +3,9 @@ package dev.echocraft.mixin;
 import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.EchoCraftVoiceSound;
 import dev.echocraft.client.LiveBlockVoice;
+import dev.echocraft.client.MobVoiceSound;
+import dev.echocraft.mixin.LivingEntitySoundInvoker;
+import dev.echocraft.mixin.MobSoundInvoker;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -10,6 +13,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,7 +38,6 @@ public abstract class ClientLevelMixin {
         if (minecraft.level != level) return;
         BlockPos pos = BlockPos.containing(x, y, z);
 
-        // The live voice is already playing during mining; suppress the vanilla break sound.
         if (LiveBlockVoice.isPlayingAt(pos)) {
             LiveBlockVoice.stop(minecraft);
             ci.cancel();
@@ -46,5 +52,43 @@ public abstract class ClientLevelMixin {
         if (voice.length == 0) return;
         ci.cancel();
         minecraft.getSoundManager().play(new EchoCraftVoiceSound(pos, voice));
+    }
+
+    /**
+     * Server-originated mob sounds arrive on the client as entity-associated local sounds.
+     * Intercept them here as a fallback because client-side AI sound methods are not always called
+     * for remote mobs.
+     */
+    @Inject(
+            method = "playLocalSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V",
+            at = @At("HEAD"), cancellable = true, require = 0
+    )
+    private void mimicmine$replaceEntityVoice(Entity entity, SoundEvent sound,
+            SoundSource source, float volume, float pitch, CallbackInfo ci) {
+        if (!(entity instanceof Mob mob) || MobVoiceSound.isOriginalPreview()) return;
+        ClientLevel level = (ClientLevel) (Object) this;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != level || !level.isClientSide()) return;
+
+        String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+        String profile = null;
+        try {
+            SoundEvent ambient = ((MobSoundInvoker) mob).mimicmine$invokeGetAmbientSound();
+            if (ambient != null && ambient.equals(sound)) {
+                profile = "mob:" + id + ":idle";
+            } else {
+                DamageSource generic = mob.damageSources().generic();
+                SoundEvent hurt = ((LivingEntitySoundInvoker) (LivingEntity) mob)
+                        .mimicmine$invokeGetHurtSound(generic);
+                if (hurt != null && hurt.equals(sound)) profile = "mob:" + id + ":hit";
+            }
+        } catch (RuntimeException ignored) {
+            return;
+        }
+        if (profile == null) return;
+        short[] samples = VoiceProfileStore.get(profile);
+        if (samples.length == 0) return;
+        ci.cancel();
+        minecraft.getSoundManager().play(new MobVoiceSound(mob, samples));
     }
 }
