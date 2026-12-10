@@ -126,6 +126,7 @@ public final class EchoCraftScreen extends Screen {
         }
         if (VoiceProfileStore.save(this.blockId, VoiceCaptureBuffer.copySamples())) {
             this.message = "Voice permanently saved for this block!";
+            this.minecraft.setScreen(null);
         } else {
             this.message = "Could not save - check storage and record again";
         }
