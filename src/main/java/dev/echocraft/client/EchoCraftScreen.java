@@ -177,6 +177,8 @@ public final class EchoCraftScreen extends Screen {
 
         g.drawString(this.font, "MIMICMINE", left + pad, top + 12, 0xFFFFB45C, false);
         g.drawString(this.font, blockName, left + pad, top + 25, 0xFFFFD0A0, false);
+        String creatorCredit = "Made by KRLSPDEV";
+        g.drawString(this.font, creatorCredit, right - pad - this.font.width(creatorCredit), top + 25, 0xFFFFA347, false);
         g.drawString(this.font, "THE ORIGINAL BREAK SOUND", left + pad, top + 40, 0xFFFFA347, false);
         drawWaveform(g, left + pad, top + 51, right - pad, top + 77, 2);
         g.drawString(this.font, "YOUR VOICE COPY", left + pad, top + (compact ? 82 : 111), 0xFFFFA347, false);
