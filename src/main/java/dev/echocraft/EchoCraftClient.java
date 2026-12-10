@@ -29,7 +29,6 @@ public final class EchoCraftClient implements ClientModInitializer {
             if (!world.isClientSide()
                     || player != minecraft.player
                     || hand != net.minecraft.world.InteractionHand.MAIN_HAND
-                    || !player.isShiftKeyDown()
                     || !(entity instanceof Mob mob)) {
                 return InteractionResult.PASS;
             }
