@@ -29,27 +29,29 @@ public final class LiveBlockVoice {
             stop(minecraft);
             return;
         }
-
-        // While the attack control remains held, look for the next saved block.
-        // Minecraft may not call startAttack again when continuous mining moves
-        // from one block to the next, so starting only from startAttack misses it.
-        if (activeSound == null) {
-            if (minecraft.options.keyAttack.isDown()
-                    && minecraft.hitResult instanceof BlockHitResult hit) {
-                BlockPos target = hit.getBlockPos();
-                String id = BuiltInRegistries.BLOCK.getKey(
-                        minecraft.level.getBlockState(target).getBlock()).toString();
-                if (VoiceProfileStore.hasProfile(id)) {
-                    start(minecraft, target);
-                }
-            }
+        if (minecraft.screen != null || !minecraft.options.keyAttack.isDown()) {
+            stop(minecraft);
             return;
         }
 
-        if (!minecraft.options.keyAttack.isDown()
-                || !(minecraft.hitResult instanceof BlockHitResult hit)
-                || !hit.getBlockPos().equals(activePos)) {
+        if (!(minecraft.hitResult instanceof BlockHitResult hit)) {
             stop(minecraft);
+            return;
+        }
+
+        BlockPos target = hit.getBlockPos();
+        if (activeSound != null && target.equals(activePos)) return;
+
+        // The player moved from the recorded block to another block while holding
+        // attack. Stop the previous loop, then route the new target normally:
+        // saved profile = live voice; no profile = open its editor instead of mining.
+        stop(minecraft);
+        String id = BuiltInRegistries.BLOCK.getKey(
+                minecraft.level.getBlockState(target).getBlock()).toString();
+        if (VoiceProfileStore.hasProfile(id)) {
+            start(minecraft, target);
+        } else {
+            minecraft.setScreen(new EchoCraftScreen(target));
         }
     }
 
