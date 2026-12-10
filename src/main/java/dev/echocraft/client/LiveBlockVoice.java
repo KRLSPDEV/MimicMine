@@ -1,6 +1,7 @@
 package dev.echocraft.client;
 
 import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,7 +17,7 @@ public final class LiveBlockVoice {
     public static void start(Minecraft minecraft, BlockPos pos) {
         if (minecraft == null || minecraft.player == null || minecraft.level == null || pos == null) return;
         String id = BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(pos).getBlock()).toString();
-        short[] samples = VoiceProfileStore.get(id);
+        short[] samples = VoiceProfileStore.get(WorldProfileKey.block(minecraft, id));
         if (samples.length == 0) return;
         stop(minecraft);
         activePos = pos.immutable();
@@ -48,7 +49,7 @@ public final class LiveBlockVoice {
         stop(minecraft);
         String id = BuiltInRegistries.BLOCK.getKey(
                 minecraft.level.getBlockState(target).getBlock()).toString();
-        if (VoiceProfileStore.hasProfile(id)) {
+        if (VoiceProfileStore.hasProfile(WorldProfileKey.block(minecraft, id))) {
             start(minecraft, target);
         } else {
             minecraft.setScreen(new EchoCraftScreen(target));
