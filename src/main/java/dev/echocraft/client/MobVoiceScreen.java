@@ -88,9 +88,12 @@ public final class MobVoiceScreen extends Screen {
         if(VoiceCaptureBuffer.isRecording()){message="Tap Done before saving";return;}
         short[] samples=VoiceCaptureBuffer.copySamples();
         if(samples.length==0){message="Record your voice first";return;}
-        message=VoiceProfileStore.save(profileKey(),samples)
-                ?mode.label+" voice saved for "+mob.getName().getString()
-                :"Could not save - check storage and record again";
+        if (VoiceProfileStore.save(profileKey(),samples)) {
+            message=mode.label+" voice saved for "+mob.getName().getString();
+            Minecraft.getInstance().setScreen(null);
+        } else {
+            message="Could not save - check storage and record again";
+        }
     }
     private void refreshButtons() {
         boolean recording=VoiceCaptureBuffer.isRecording();
