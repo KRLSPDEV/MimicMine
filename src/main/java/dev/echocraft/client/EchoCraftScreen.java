@@ -3,6 +3,7 @@ package dev.echocraft.client;
 import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.voice.VoiceCaptureBuffer;
 import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -124,8 +125,8 @@ public final class EchoCraftScreen extends Screen {
             this.message = "Tap Done before saving your voice";
             return;
         }
-        if (VoiceProfileStore.save(this.blockId, VoiceCaptureBuffer.copySamples())) {
-            this.message = "Voice permanently saved for this block!";
+        if (VoiceProfileStore.save(WorldProfileKey.block(this.minecraft, this.blockId), VoiceCaptureBuffer.copySamples())) {
+            this.message = "Voice saved for this block in this world!";
             this.minecraft.setScreen(null);
         } else {
             this.message = "Could not save - check storage and record again";
