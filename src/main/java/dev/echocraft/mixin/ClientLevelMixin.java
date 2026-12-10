@@ -7,6 +7,7 @@ import dev.echocraft.client.MobVoiceSound;
 import dev.echocraft.mixin.LivingEntitySoundInvoker;
 import dev.echocraft.mixin.MobSoundInvoker;
 import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -48,7 +49,7 @@ public abstract class ClientLevelMixin {
         BlockState state = level.getBlockState(pos);
         if (!sound.equals(state.getSoundType().getBreakSound())) return;
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        short[] voice = VoiceProfileStore.get(blockId);
+        short[] voice = VoiceProfileStore.get(WorldProfileKey.block(minecraft, blockId));
         if (voice.length == 0) return;
         ci.cancel();
         minecraft.getSoundManager().play(new EchoCraftVoiceSound(pos, voice));
