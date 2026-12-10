@@ -2,10 +2,13 @@ package dev.echocraft.mixin;
 
 import dev.echocraft.client.EchoCraftScreen;
 import dev.echocraft.client.LiveBlockVoice;
+import dev.echocraft.client.MobVoiceScreen;
 import dev.echocraft.voice.VoiceProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,18 +18,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
-    private void echocraft$openOnBlockClick(CallbackInfoReturnable<Boolean> cir) {
+    private void mimicmine$openOnBlockClick(CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = (Minecraft) (Object) this;
         if (minecraft.player == null || minecraft.level == null) return;
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
+            var pos = blockHit.getBlockPos();
             String blockId = BuiltInRegistries.BLOCK.getKey(
-                    minecraft.level.getBlockState(blockHit.getBlockPos()).getBlock()).toString();
+                    minecraft.level.getBlockState(pos).getBlock()).toString();
             if (VoiceProfileStore.hasProfile(blockId)) {
-                LiveBlockVoice.start(minecraft, blockHit.getBlockPos());
+                LiveBlockVoice.start(minecraft, pos);
                 return;
             }
-            minecraft.setScreen(new EchoCraftScreen(blockHit.getBlockPos()));
+            minecraft.setScreen(new EchoCraftScreen(pos));
             cir.setReturnValue(false);
+        }
+    }
+
+    // Fallback for ordinary right-click and touch-use interactions.
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true, require = 0)
+    private void mimicmine$openMobEditor(CallbackInfo ci) {
+        Minecraft minecraft = (Minecraft) (Object) this;
+        if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
+        if (minecraft.hitResult instanceof EntityHitResult entityHit
+                && entityHit.getEntity() instanceof Mob mob) {
+            minecraft.setScreen(new MobVoiceScreen(mob));
+            ci.cancel();
         }
     }
 
