@@ -39,7 +39,7 @@ public abstract class MinecraftMixin {
             var pos = blockHit.getBlockPos();
             String blockId = BuiltInRegistries.BLOCK.getKey(
                     minecraft.level.getBlockState(pos).getBlock()).toString();
-            if (VoiceProfileStore.hasProfile(blockId)) {
+            if (VoiceProfileStore.hasProfile(WorldProfileKey.block(minecraft, blockId))) {
                 LiveBlockVoice.start(minecraft, pos);
                 return;
             }
