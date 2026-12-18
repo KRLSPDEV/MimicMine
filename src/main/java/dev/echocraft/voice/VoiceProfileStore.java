@@ -125,6 +125,19 @@ public final class VoiceProfileStore {
         return copy;
     }
 
+    /** Deletes one locally saved voice profile and its backing file. */
+    public static synchronized boolean delete(String profileKey) {
+        if (profileKey == null || profileKey.isBlank()) return false;
+        PROFILES.remove(profileKey);
+        try {
+            String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(
+                    profileKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return Files.deleteIfExists(DIRECTORY.resolve(encoded + ".ecv")) || !PROFILES.containsKey(profileKey);
+        } catch (IOException | RuntimeException ignored) {
+            return false;
+        }
+    }
+
     public static synchronized boolean hasProfile(String blockId) {
         return PROFILES.containsKey(blockId);
     }
