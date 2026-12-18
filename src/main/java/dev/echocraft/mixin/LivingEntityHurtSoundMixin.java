@@ -1,5 +1,6 @@
 package dev.echocraft.mixin;
 
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.MobVoiceSound;
 import dev.echocraft.voice.VoiceProfileStore;
 import dev.echocraft.voice.WorldProfileKey;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityHurtSoundMixin {
     @Inject(method="playHurtSound", at=@At("HEAD"), cancellable=true, require=0)
     private void mimicmine$replaceHurt(DamageSource source, CallbackInfo ci) {
-        if (MobVoiceSound.isOriginalPreview()) return;
+        if (MobVoiceSound.isOriginalPreview() || !EchoCraftConfig.mobSoundsEnabled()) return;
         LivingEntity entity=(LivingEntity)(Object)this;
         Minecraft mc=Minecraft.getInstance();
         if(mc.level != entity.level() || !entity.level().isClientSide())return;
