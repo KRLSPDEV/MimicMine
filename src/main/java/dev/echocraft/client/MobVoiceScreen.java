@@ -1,7 +1,7 @@
 package dev.echocraft.client;
 
 import dev.echocraft.voice.VoiceCaptureBuffer;
-import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.VoiceProfileStore;\nimport dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -30,7 +30,7 @@ public final class MobVoiceScreen extends Screen {
         this.mob=mob;
         this.mobId=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
     }
-    private String profileKey() { return "mob:"+mobId+":"+mode.key; }
+    private String profileKey() { return WorldProfileKey.mob(Minecraft.getInstance(), mobId, mode.key); }
 
     private void layoutPanel() {
         panelWidth=Math.max(1,Math.min(370,width-12));
