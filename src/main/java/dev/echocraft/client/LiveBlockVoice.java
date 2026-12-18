@@ -41,6 +41,10 @@ public final class LiveBlockVoice {
         }
 
         BlockPos target = hit.getBlockPos();
+        if (minecraft.level.getBlockState(target).isAir()) {
+            stop(minecraft);
+            return;
+        }
         if (activeSound != null && target.equals(activePos)) return;
 
         // The player moved from the recorded block to another block while holding
