@@ -1,7 +1,7 @@
 package dev.echocraft.mixin;
 
 import dev.echocraft.client.MobVoiceSound;
-import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.VoiceProfileStore;\nimport dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,7 +20,7 @@ public abstract class LivingEntityHurtSoundMixin {
         Minecraft mc=Minecraft.getInstance();
         if(mc.level != entity.level() || !entity.level().isClientSide())return;
         String id=BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
-        short[] samples=VoiceProfileStore.get("mob:"+id+":hit");
+        short[] samples=VoiceProfileStore.get(WorldProfileKey.mob(mc, id, "hit"));
         if(samples.length==0)return;
         ci.cancel();
         mc.getSoundManager().play(new MobVoiceSound(entity,samples));
