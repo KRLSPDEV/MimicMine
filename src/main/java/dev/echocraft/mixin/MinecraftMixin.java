@@ -18,6 +18,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
+    private static long mimicmine$lastMobEditorOpenNanos;
+
+    private static boolean mimicmine$openMobEditor(Minecraft minecraft, Mob mob) {
+        long now = System.nanoTime();
+        if (now - mimicmine$lastMobEditorOpenNanos < 750_000_000L) return false;
+        mimicmine$lastMobEditorOpenNanos = now;
+        minecraft.setScreen(new MobVoiceScreen(mob));
+        return true;
+    }
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void mimicmine$openOnBlockOrMobAttack(CallbackInfoReturnable<Boolean> cir) {
         Minecraft minecraft = (Minecraft) (Object) this;
@@ -30,9 +39,10 @@ public abstract class MinecraftMixin {
             // Always open the replica editor from the attack/tap control.
             // This keeps the editor reachable after a profile has already been saved,
             // including on touchscreen layouts where entity interaction maps to attack.
-            minecraft.setScreen(new MobVoiceScreen(mob));
-            cir.setReturnValue(false);
-            return;
+            if (mimicmine$openMobEditor(minecraft, mob)) {
+                cir.setReturnValue(false);
+                return;
+            }
         }
 
         if (minecraft.hitResult instanceof BlockHitResult blockHit) {
@@ -55,8 +65,7 @@ public abstract class MinecraftMixin {
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) return;
         if (minecraft.hitResult instanceof EntityHitResult entityHit
                 && entityHit.getEntity() instanceof Mob mob) {
-            minecraft.setScreen(new MobVoiceScreen(mob));
-            ci.cancel();
+            if (mimicmine$openMobEditor(minecraft, mob)) ci.cancel();
         }
     }
 
