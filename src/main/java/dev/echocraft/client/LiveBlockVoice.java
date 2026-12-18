@@ -17,7 +17,7 @@ public final class LiveBlockVoice {
     public static void start(Minecraft minecraft, BlockPos pos) {
         if (minecraft == null || minecraft.player == null || minecraft.level == null || pos == null) return;
         String id = BuiltInRegistries.BLOCK.getKey(minecraft.level.getBlockState(pos).getBlock()).toString();
-        short[] samples = VoiceProfileStore.get(WorldProfileKey.block(minecraft, id));
+        short[] samples = VoiceProfileStore.getBlockProfile(WorldProfileKey.block(minecraft, id), id);
         if (samples.length == 0) return;
         stop(minecraft);
         activePos = pos.immutable();
@@ -49,7 +49,7 @@ public final class LiveBlockVoice {
         stop(minecraft);
         String id = BuiltInRegistries.BLOCK.getKey(
                 minecraft.level.getBlockState(target).getBlock()).toString();
-        if (VoiceProfileStore.hasProfile(WorldProfileKey.block(minecraft, id))) {
+        if (VoiceProfileStore.getBlockProfile(WorldProfileKey.block(minecraft, id), id).length > 0) {
             start(minecraft, target);
         } else {
             minecraft.setScreen(new EchoCraftScreen(target));
