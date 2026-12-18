@@ -12,9 +12,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import java.util.concurrent.CompletableFuture;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Map;
 
 public final class MobVoiceSound extends AbstractSoundInstance implements net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance {
     private static final ThreadLocal<Boolean> ORIGINAL_PREVIEW = ThreadLocal.withInitial(() -> false);
+    private static final Map<UUID, Long> AMBIENT_END_TIMES = new ConcurrentHashMap<>();
     private final short[] samples;
 
     public MobVoiceSound(Entity entity, short[] samples) {
@@ -23,6 +27,18 @@ public final class MobVoiceSound extends AbstractSoundInstance implements net.fa
     }
 
     public static boolean isOriginalPreview() { return ORIGINAL_PREVIEW.get(); }
+
+    /** Prevents a mob's next idle trigger from layering over its previous voice clip. */
+    public static boolean tryStartAmbient(Entity entity, int sampleCount) {
+        long now = System.nanoTime();
+        UUID id = entity.getUUID();
+        Long end = AMBIENT_END_TIMES.get(id);
+        if (end != null && now < end) return false;
+        long durationNanos = Math.max(250_000_000L, (long) sampleCount * 1_000_000_000L / 48000L);
+        AMBIENT_END_TIMES.put(id, now + durationNanos);
+        if (AMBIENT_END_TIMES.size() > 256) AMBIENT_END_TIMES.entrySet().removeIf(e -> e.getValue() < now);
+        return true;
+    }
 
     public static void playOriginal(Mob mob, boolean hit) {
         ORIGINAL_PREVIEW.set(true);
