@@ -99,6 +99,32 @@ public final class VoiceProfileStore {
         }
     }
 
+    /**
+     * Reads a world-scoped block profile and migrates profiles created by older
+     * releases (which used the plain block ID) into the first world that uses them.
+     * The legacy entry is deleted after migration so it cannot leak into other worlds.
+     */
+    public static synchronized short[] getBlockProfile(String worldKey, String legacyBlockId) {
+        short[] scoped = PROFILES.get(worldKey);
+        if (scoped != null) return scoped.clone();
+
+        short[] legacy = PROFILES.get(legacyBlockId);
+        if (legacy == null) return new short[0];
+        short[] copy = legacy.clone();
+        if (!save(worldKey, copy)) return new short[0];
+
+        PROFILES.remove(legacyBlockId);
+        try {
+            String encoded = Base64.getUrlEncoder().withoutPadding().encodeToString(
+                    legacyBlockId.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            Files.deleteIfExists(DIRECTORY.resolve(encoded + ".ecv"));
+        } catch (IOException ignored) {
+            // The in-memory legacy entry is removed; a stale disk file is not loaded again
+            // by this migration path in the current session.
+        }
+        return copy;
+    }
+
     public static synchronized boolean hasProfile(String blockId) {
         return PROFILES.containsKey(blockId);
     }
