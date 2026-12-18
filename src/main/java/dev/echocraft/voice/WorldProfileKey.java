@@ -18,7 +18,11 @@ public final class WorldProfileKey {
         return "world:" + worldIdentity(minecraft) + ":block:" + blockId;
     }
 
-    public static String mob(Minecraft minecraft, String entityId, String soundType) {\n        return "world:" + worldIdentity(minecraft) + ":mob:" + entityId + ":" + soundType;\n    }\n\n    private static String worldIdentity(Minecraft minecraft) {
+    public static String mob(Minecraft minecraft, String entityId, String soundType) {
+        return "world:" + worldIdentity(minecraft) + ":mob:" + entityId + ":" + soundType;
+    }
+
+    private static String worldIdentity(Minecraft minecraft) {
         if (minecraft != null) {
             MinecraftServer integrated = minecraft.getSingleplayerServer();
             if (integrated != null) {
