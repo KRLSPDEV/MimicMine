@@ -67,7 +67,8 @@ public abstract class ClientLevelMixin {
     )
     private void mimicmine$replaceEntityVoice(Entity entity, SoundEvent sound,
             SoundSource source, float volume, float pitch, CallbackInfo ci) {
-        if (!(entity instanceof Mob mob) || MobVoiceSound.isOriginalPreview()) return;
+        if (!(entity instanceof Mob mob) || MobVoiceSound.isOriginalPreview()
+                || !EchoCraftConfig.mobSoundsEnabled()) return;
         ClientLevel level = (ClientLevel) (Object) this;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != level || !level.isClientSide()) return;
@@ -77,12 +78,12 @@ public abstract class ClientLevelMixin {
         try {
             SoundEvent ambient = ((MobSoundInvoker) mob).mimicmine$invokeGetAmbientSound();
             if (ambient != null && ambient.equals(sound)) {
-                profile = "mob:" + id + ":idle";
+                profile = WorldProfileKey.mob(minecraft, id, "idle");
             } else {
                 DamageSource generic = mob.damageSources().generic();
                 SoundEvent hurt = ((LivingEntitySoundInvoker) (LivingEntity) mob)
                         .mimicmine$invokeGetHurtSound(generic);
-                if (hurt != null && hurt.equals(sound)) profile = "mob:" + id + ":hit";
+                if (hurt != null && hurt.equals(sound)) profile = WorldProfileKey.mob(minecraft, id, "hit");
             }
         } catch (RuntimeException ignored) {
             return;
