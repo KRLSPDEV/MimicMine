@@ -1,5 +1,6 @@
 package dev.echocraft.mixin;
 
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.MobVoiceSound;
 import dev.echocraft.voice.VoiceProfileStore;
 import dev.echocraft.voice.WorldProfileKey;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MobAmbientSoundMixin {
     @Inject(method="playAmbientSound", at=@At("HEAD"), cancellable=true, require=0)
     private void mimicmine$replaceAmbient(CallbackInfo ci) {
-        if (MobVoiceSound.isOriginalPreview()) return;
+        if (MobVoiceSound.isOriginalPreview() || !EchoCraftConfig.mobSoundsEnabled()) return;
         Mob mob=(Mob)(Object)this;
         Minecraft mc=Minecraft.getInstance();
         if (mc.level != mob.level() || !mob.level().isClientSide()) return;
