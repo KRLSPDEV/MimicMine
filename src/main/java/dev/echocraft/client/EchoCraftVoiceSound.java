@@ -1,6 +1,7 @@
 package dev.echocraft.client;
 
 import dev.echocraft.EchoCraftClient;
+import dev.echocraft.EchoCraftConfig;
 import net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.sounds.AudioStream;
@@ -28,6 +29,7 @@ public final class EchoCraftVoiceSound extends AbstractSoundInstance implements 
         this.z = pos.getZ() + 0.5;
         this.samples = samples == null ? new short[0] : samples.clone();
         this.looping = looping;
+        this.volume = EchoCraftConfig.playbackVolume();
     }
 
     @Override
