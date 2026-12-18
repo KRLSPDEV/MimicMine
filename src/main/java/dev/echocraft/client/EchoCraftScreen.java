@@ -80,8 +80,8 @@ public final class EchoCraftScreen extends Screen {
     private void playOriginal() {
         if (this.minecraft == null || this.minecraft.level == null) return;
         BlockState state = this.minecraft.level.getBlockState(this.blockPos);
-        this.minecraft.level.playLocalSound(this.blockPos, state.getSoundType().getBreakSound(),
-                SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        OriginalBlockSoundPreview.play(() -> this.minecraft.level.playLocalSound(this.blockPos,
+                state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F, false));
     }
 
     private void startRecording() {
