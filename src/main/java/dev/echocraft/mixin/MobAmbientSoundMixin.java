@@ -23,6 +23,7 @@ public abstract class MobAmbientSoundMixin {
         short[] samples=VoiceProfileStore.get(WorldProfileKey.mob(mc, id, "idle"));
         if(samples.length==0)return;
         ci.cancel();
+        if (!MobVoiceSound.tryStartAmbient(mob, samples.length)) return;
         mc.getSoundManager().play(new MobVoiceSound(mob,samples));
     }
 }
