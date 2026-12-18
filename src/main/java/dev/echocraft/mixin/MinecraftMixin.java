@@ -3,6 +3,7 @@ package dev.echocraft.mixin;
 import dev.echocraft.client.EchoCraftScreen;
 import dev.echocraft.client.LiveBlockVoice;
 import dev.echocraft.client.MobVoiceScreen;
+import dev.echocraft.voice.VoiceProfileStore;
 import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
