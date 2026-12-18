@@ -1,7 +1,8 @@
 package dev.echocraft.client;
 
 import dev.echocraft.voice.VoiceCaptureBuffer;
-import dev.echocraft.voice.VoiceProfileStore;\nimport dev.echocraft.voice.WorldProfileKey;
+import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
