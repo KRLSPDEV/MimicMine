@@ -49,7 +49,7 @@ public abstract class ClientLevelMixin {
         BlockState state = level.getBlockState(pos);
         if (!sound.equals(state.getSoundType().getBreakSound())) return;
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        short[] voice = VoiceProfileStore.get(WorldProfileKey.block(minecraft, blockId));
+        short[] voice = VoiceProfileStore.getBlockProfile(WorldProfileKey.block(minecraft, blockId), blockId);
         if (voice.length == 0) return;
         ci.cancel();
         minecraft.getSoundManager().play(new EchoCraftVoiceSound(pos, voice));
