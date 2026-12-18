@@ -1,6 +1,7 @@
 package dev.echocraft.client;
 
 import dev.echocraft.EchoCraftClient;
+import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.mixin.LivingEntitySoundInvoker;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.sounds.AudioStream;
@@ -24,6 +25,7 @@ public final class MobVoiceSound extends AbstractSoundInstance implements net.fa
     public MobVoiceSound(Entity entity, short[] samples) {
         super(EchoCraftClient.VOICE_SOUND_ID, SoundSource.NEUTRAL, RandomSource.create());
         this.x=entity.getX(); this.y=entity.getY(); this.z=entity.getZ(); this.samples=samples.clone();
+        this.volume = EchoCraftConfig.playbackVolume();
     }
 
     public static boolean isOriginalPreview() { return ORIGINAL_PREVIEW.get(); }
