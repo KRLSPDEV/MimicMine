@@ -1,7 +1,8 @@
 package dev.echocraft.mixin;
 
 import dev.echocraft.client.MobVoiceSound;
-import dev.echocraft.voice.VoiceProfileStore;\nimport dev.echocraft.voice.WorldProfileKey;
+import dev.echocraft.voice.VoiceProfileStore;
+import dev.echocraft.voice.WorldProfileKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.damagesource.DamageSource;
