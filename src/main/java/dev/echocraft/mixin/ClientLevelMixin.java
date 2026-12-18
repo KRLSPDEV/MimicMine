@@ -3,6 +3,7 @@ package dev.echocraft.mixin;
 import dev.echocraft.EchoCraftConfig;
 import dev.echocraft.client.EchoCraftVoiceSound;
 import dev.echocraft.client.LiveBlockVoice;
+import dev.echocraft.client.OriginalBlockSoundPreview;
 import dev.echocraft.client.MobVoiceSound;
 import dev.echocraft.mixin.LivingEntitySoundInvoker;
 import dev.echocraft.mixin.MobSoundInvoker;
@@ -33,7 +34,7 @@ public abstract class ClientLevelMixin {
     private void mimicmine$replaceBlockBreakSound(double x, double y, double z,
             SoundEvent sound, SoundSource source, float volume, float pitch,
             boolean distanceDelay, CallbackInfo ci) {
-        if (source != SoundSource.BLOCKS) return;
+        if (source != SoundSource.BLOCKS || OriginalBlockSoundPreview.isPlaying()) return;
         ClientLevel level = (ClientLevel) (Object) this;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != level) return;
