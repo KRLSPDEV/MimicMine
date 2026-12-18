@@ -1,5 +1,7 @@
 package dev.echocraft.voice;
 
+import dev.echocraft.EchoCraftConfig;
+
 /**
  * Bounded local PCM buffer for Simple Voice Chat microphone audio.
  * Audio remains local to this client and is not uploaded by EchoCraft.
@@ -57,7 +59,8 @@ public final class VoiceCaptureBuffer {
     public static synchronized void accept(short[] frame) {
         if (!recording || frame == null || frame.length == 0) return;
 
-        int count = Math.min(frame.length, MAX_SAMPLES - sampleCount);
+        int configuredLimit = Math.min(MAX_SAMPLES, EchoCraftConfig.recordingLimitSeconds() * 48_000);
+        int count = Math.min(frame.length, configuredLimit - sampleCount);
         if (count <= 0) {
             recording = false;
             return;
@@ -73,7 +76,7 @@ public final class VoiceCaptureBuffer {
         sampleCount += count;
         rms = Math.sqrt(sumSquares / count);
 
-        if (sampleCount >= MAX_SAMPLES) {
+        if (sampleCount >= configuredLimit) {
             recording = false;
         }
     }
